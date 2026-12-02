@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UserRound, Users } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { useLocale } from '../../i18n/LocaleProvider'
 import type { TeamPerson } from '../../services/scheduleApi'
 
@@ -18,16 +18,16 @@ export function PlayerAvatar({ number, photo }: { number?: number; photo?: strin
 export default function SquadView({ players }: { players: TeamPerson[] }) {
     const { t } = useLocale()
     const [filter, setFilter] = useState<string>('all')
+    const [expanded, setExpanded] = useState(false)
     const available = groups.filter((group) => players.some((player) => positionGroup(player.position) === group))
-    const visible = filter === 'all' ? available : available.filter((group) => group === filter)
+    const filtered = players.filter((player) => filter === 'all' || positionGroup(player.position) === filter)
+    const visible = expanded ? filtered : filtered.slice(0, 4)
     return <div className="p-4 sm:p-5">
-        <div className="mb-4 flex items-start gap-3 rounded-xl bg-accent/10 p-3 text-sm text-text-2"><Users size={18} className="mt-0.5 shrink-0 text-accent-text" aria-hidden="true" /><p>{t('squad.note')}</p></div>
-        <div className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('squad.filter')}>
-            {(['all', ...available] as const).map((group) => <button type="button" key={group} onClick={() => setFilter(group)} aria-pressed={filter === group} className={`min-h-10 shrink-0 rounded-full px-3 text-xs font-semibold transition-colors ${filter === group ? 'bg-accent text-white' : 'bg-surface-2 text-text-2 hover:text-text'}`}>{t(`squad.${group}`)}</button>)}
+        <p className="mb-4 text-xs leading-relaxed text-text-2">{t('squad.note')}</p>
+        <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label={t('squad.filter')}>
+            {(['all', ...available] as const).map((group) => <button type="button" key={group} onClick={() => { setFilter(group); setExpanded(false) }} aria-pressed={filter === group} className={`min-h-10 shrink-0 rounded-full border px-4 text-xs font-semibold transition-colors ${filter === group ? 'border-accent bg-accent text-white' : 'border-border bg-surface-1 text-text hover:bg-surface-2'}`}>{t(`squad.${group}`)}</button>)}
         </div>
-        <div className="space-y-5">{visible.map((group) => <section key={group}>
-            <div className="mb-2 flex items-center justify-between"><h3 className="text-xs font-bold uppercase tracking-widest text-text-2">{t(`squad.${group}`)}</h3><span className="text-xs tabular-nums text-text-3">{players.filter((p) => positionGroup(p.position) === group).length}</span></div>
-            <div className="grid gap-2 sm:grid-cols-2">{players.filter((p) => positionGroup(p.position) === group).map((player) => <article key={player.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface-2/60 p-3"><PlayerAvatar /><div className="min-w-0"><p dir="auto" className="break-words text-sm font-bold leading-snug">{player.name}</p><p className="mt-1 text-xs text-text-2">{[t(`squad.${positionGroup(player.position)}`), player.nationality].filter(Boolean).join(' · ') || t('team.player')}</p></div></article>)}</div>
-        </section>)}</div>
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">{visible.map((player) => <article key={player.id} className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-surface-2/60 p-2.5 sm:gap-3 sm:p-4"><PlayerAvatar /><div className="min-w-0"><p dir="auto" className="break-words text-sm font-bold leading-snug">{player.name}</p><p className="mt-1 text-[11px] text-text-2">{t(`squad.${positionGroup(player.position)}`)}</p></div></article>)}</div>
+        {filtered.length > 4 && <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border text-sm font-semibold text-accent-text hover:bg-surface-2">{expanded ? t('common.showLess') : t('squad.showAll', { count: filtered.length })}</button>}
     </div>
 }

@@ -1,5 +1,11 @@
 # BIG5 Football App — Project Context
 
+## Latest session — 2026-12-02: Approved squad layout
+
+- Moved the compact, filterable two-column squad immediately below the club header; first four shown with a translated expand control for the full squad.
+- Show the next match lineup section immediately after the squad. It fetches actual match data using the existing cache; names and formation appear only if provided, with an honest empty state otherwise. Position placement remains approximate.
+- English and Arabic labels and light/dark theme tokens are used throughout. Team match home/away labels are translated.
+
 ## Latest session — 2026-12-02: Match events, statistics and languages
 
 - Map and display goals, cards, substitutions, and match statistics only when football-data.org returns real data; no synthetic events or zeros. Individual match requests are reused, with no additional API calls.

@@ -1,11 +1,12 @@
 import SquadView from '../components/ui/SquadView'
+import MatchLineups from '../components/ui/MatchLineups'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Shield, Star, Trophy, UserRound, Users } from 'lucide-react'
 import TeamCrest from '../components/ui/TeamCrest'
-import LeagueEmblem from '../components/ui/LeagueEmblem'
 import ScheduleLoading from '../components/ui/ScheduleLoading'
 import {
+    fetchMatchDetails,
     fetchStandings,
     fetchTeamMatches,
     fetchTeamProfile,
@@ -13,7 +14,7 @@ import {
     STANDINGS_CODES,
 } from '../services/scheduleApi'
 import type { Standing, TeamProfile } from '../services/scheduleApi'
-import type { Match } from '../types/football'
+import type { Match, MatchDetails } from '../types/football'
 import { DOMESTIC_LEAGUES } from '../types/league'
 import { useFavoriteTeams } from '../hooks/useFavoriteTeams'
 import { useLocale } from '../i18n/LocaleProvider'
@@ -30,7 +31,7 @@ function resultForTeam(match: Match, teamId: string): 'W' | 'D' | 'L' | null {
 }
 
 function TeamMatchCard({ match, teamId }: { match: Match; teamId: string }) {
-    const { competitionName, dateLocale } = useLocale()
+    const { competitionName, dateLocale, t } = useLocale()
     const kickoff = new Date(match.kickoff)
     const isHome = match.homeTeam.id === teamId
     const opponent = isHome ? match.awayTeam : match.homeTeam
@@ -52,7 +53,7 @@ function TeamMatchCard({ match, teamId }: { match: Match; teamId: string }) {
 
             <div className="min-w-0 flex-1">
                 <p dir="ltr" className="truncate text-sm font-semibold">{opponent.shortName}</p>
-                <p className="mt-1 text-xs text-text-3">{isHome ? 'HOME' : 'AWAY'}</p>
+                <p className="mt-1 text-xs text-text-3">{isHome ? t('team.home') : t('team.away')}</p>
             </div>
 
             <div dir="ltr" className="font-display text-sm font-bold tabular-nums">
@@ -66,9 +67,9 @@ function TeamDetails() {
     const { teamId } = useParams()
     const [team, setTeam] = useState<TeamProfile | null>(null)
     const [matches, setMatches] = useState<Match[]>([])
+    const [lineupMatch, setLineupMatch] = useState<MatchDetails | null>(null)
     const [standing, setStanding] = useState<Standing | null>(null)
     const [leagueName, setLeagueName] = useState<string | null>(null)
-    const [leagueEmblem, setLeagueEmblem] = useState<string | undefined>()
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -100,14 +101,12 @@ function TeamDetails() {
 
                 if (domesticCompetition) {
                     setLeagueName(domesticCompetition.name)
-                    setLeagueEmblem(domesticCompetition.emblem)
                     const rows = await fetchStandings(domesticCompetition.code)
                     if (!active) return
                     setStanding(rows.find((row) => row.team.id === profile.id) ?? null)
                 } else {
                     setStanding(null)
                     setLeagueName(null)
-                    setLeagueEmblem(undefined)
                 }
             } catch (loadError) {
                 if (active) setError(scheduleErrorMessage(loadError, t('team.error')))
@@ -137,6 +136,16 @@ function TeamDetails() {
                 .filter((value): value is 'W' | 'D' | 'L' => value !== null),
         }
     }, [matches, teamId])
+
+    const nextFixtureId = upcoming[0]?.id
+    useEffect(() => {
+        if (!nextFixtureId) return
+        let active = true
+        fetchMatchDetails(nextFixtureId).then((detail) => {
+            if (active) setLineupMatch(detail)
+        }).catch(() => { if (active) setLineupMatch(null) })
+        return () => { active = false }
+    }, [nextFixtureId])
 
     if (isLoading) {
         return (
@@ -187,33 +196,16 @@ function TeamDetails() {
             </div>
 
             <section className="today-hero overflow-hidden rounded-3xl border border-accent/25">
-                <div className="grid gap-6 p-6 md:grid-cols-[auto_1fr_auto] md:items-center lg:p-8">
-                    <div className="flex justify-center md:justify-start">
-                        <TeamCrest team={{ id: team.id, name: team.name, shortName: team.shortName, crestUrl: team.crestUrl }} size={88} />
-                    </div>
-
-                    <div className="text-center md:text-start">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-text">
-                            {team.country ?? t('team.club')}
-                        </p>
-                        <h1 dir="ltr" className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-                            {team.name}
-                        </h1>
-                        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-text-2 md:justify-start">
+                <div className="flex items-center gap-4 bg-gradient-to-br from-accent/10 via-transparent to-accent/15 p-5 sm:gap-6 sm:p-8">
+                    <div className="shrink-0"><TeamCrest team={{ id: team.id, name: team.name, shortName: team.shortName, crestUrl: team.crestUrl }} size={72} /></div>
+                    <div className="min-w-0 flex-1 border-s border-border ps-4 sm:ps-6">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent-text">{team.country ?? t('team.club')}{leagueName ? ` · ${competitionName(leagueName)}` : ''}</p>
+                        <h1 dir="auto" className="mt-2 break-words font-display text-2xl font-extrabold tracking-tight sm:text-4xl">{team.name}</h1>
+                        <div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-xs text-text-2 sm:text-sm">
                             {team.founded && <span>{t('team.founded')} {team.founded}</span>}
                             {team.venue && <span>{team.venue}</span>}
                         </div>
                     </div>
-
-                    {leagueName && (
-                        <div className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-surface-1/70 px-4 py-3 md:justify-start">
-                            <LeagueEmblem src={leagueEmblem} label={leagueName} />
-                            <div>
-                                <p className="text-[11px] text-text-3">{t('team.league')}</p>
-                                <p className="text-sm font-semibold">{competitionName(leagueName)}</p>
-                            </div>
-                        </div>
-                    )}
                 </div>
 
                 <div className="grid grid-cols-3 border-t border-border bg-surface-1/75">
@@ -244,6 +236,30 @@ function TeamDetails() {
                     </div>
                 </div>
             </section>
+
+            <section className="rounded-2xl border border-border bg-surface-1">
+                <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+                    <div className="flex items-center gap-2">
+                        <Users size={18} className="text-accent-text" />
+                        <h2 className="font-display text-lg font-bold">{t('team.squad')}</h2>
+                    </div>
+                    {team.squad.length > 0 && <span className="text-xs text-text-3">{team.squad.length}</span>}
+                </div>
+
+                {team.squad.length > 0 ? (
+                    <SquadView players={team.squad} />
+                ) : (
+                    <div className="p-5">
+                        <p className="text-sm text-text-2">{t('team.squadUnavailable')}</p>
+                        <p className="mt-2 text-xs leading-relaxed text-text-3">{t('team.squadPlanNote')}</p>
+                    </div>
+                )}
+            </section>
+
+            {nextMatch && <section aria-label={t('matchDetails.lineups')}>
+                <div className="mb-2 flex items-center justify-between gap-2 px-1 text-xs text-text-2"><span>{t('team.nextMatchLineup')}</span><Link to={`/match/${nextMatch.id}`} className="font-semibold text-accent-text">{t('team.viewMatch')}</Link></div>
+                <MatchLineups key={nextMatch.id} home={nextMatch.homeTeam} away={nextMatch.awayTeam} homeLineup={lineupMatch?.id === nextMatch.id ? lineupMatch.homeLineup : undefined} awayLineup={lineupMatch?.id === nextMatch.id ? lineupMatch.awayLineup : undefined} />
+            </section>}
 
             <div className="grid gap-5 lg:grid-cols-[1.35fr_.65fr]">
                 <div className="space-y-5">
@@ -336,25 +352,6 @@ function TeamDetails() {
                     </section>
                 </div>
             </div>
-
-            <section className="rounded-2xl border border-border bg-surface-1">
-                <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-                    <div className="flex items-center gap-2">
-                        <Users size={18} className="text-accent-text" />
-                        <h2 className="font-display text-lg font-bold">{t('team.squad')}</h2>
-                    </div>
-                    {team.squad.length > 0 && <span className="text-xs text-text-3">{team.squad.length}</span>}
-                </div>
-
-                {team.squad.length > 0 ? (
-                    <SquadView players={team.squad} />
-                ) : (
-                    <div className="p-5">
-                        <p className="text-sm text-text-2">{t('team.squadUnavailable')}</p>
-                        <p className="mt-2 text-xs leading-relaxed text-text-3">{t('team.squadPlanNote')}</p>
-                    </div>
-                )}
-            </section>
 
             {favorites.length > 0 && (
                 <p className="text-center text-xs text-text-3">
