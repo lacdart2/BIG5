@@ -36,8 +36,23 @@ export interface Match {
 }
 
 
+export interface MatchLineupPlayer {
+    id: number
+    name: string
+    position?: string
+    shirtNumber?: number
+}
+
+export interface MatchLineup {
+    formation?: string
+    players: MatchLineupPlayer[]
+    bench: MatchLineupPlayer[]
+}
+
 export interface MatchDetails extends Match {
     venue?: string
+    homeLineup?: MatchLineup
+    awayLineup?: MatchLineup
     attendance?: number
     referee?: string
     stage?: string

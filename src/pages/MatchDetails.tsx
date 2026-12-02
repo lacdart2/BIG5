@@ -6,13 +6,14 @@ import ScheduleLoading from '../components/ui/ScheduleLoading'
 import TeamCrest from '../components/ui/TeamCrest'
 import LiveIndicator from '../components/ui/LiveIndicator'
 import BroadcastInfo from '../components/ui/BroadcastInfo'
-import { fetchMatchDetails, scheduleErrorMessage } from '../services/scheduleApi'
+import { fetchMatchDetails, fetchTeamProfile, scheduleErrorMessage } from '../services/scheduleApi'
 import { useLocale } from '../i18n/LocaleProvider'
-import type { MatchDetails } from '../types/football'
+import type { MatchDetails, MatchLineup } from '../types/football'
 
 function MatchDetailsPage() {
     const { matchId } = useParams()
     const [match, setMatch] = useState<MatchDetails | null>(null)
+    const [homeVenue, setHomeVenue] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const { t, competitionName, dateLocale, isRTL } = useLocale()
@@ -22,9 +23,18 @@ function MatchDetailsPage() {
         let active = true
         setIsLoading(true)
         setError(null)
+        setHomeVenue(null)
 
         fetchMatchDetails(matchId)
-            .then((result) => { if (active) setMatch(result) })
+            .then((result) => {
+                if (!active) return
+                setMatch(result)
+                if (!result.venue) {
+                    fetchTeamProfile(result.homeTeam.id)
+                        .then((team) => { if (active) setHomeVenue(team.venue ?? null) })
+                        .catch(() => { /* Optional fallback; match details remain usable. */ })
+                }
+            })
             .catch((error) => {
                 if (active) setError(scheduleErrorMessage(error, t('matchDetails.error')))
             })
@@ -141,6 +151,22 @@ function MatchDetailsPage() {
                 </div>
             </section>
 
+            {(match.homeLineup || match.awayLineup) && (
+                <section className="rounded-2xl border border-border bg-surface-1 p-5">
+                    <h2 className="font-display text-lg font-bold">{t('matchDetails.lineups')}</h2>
+                    <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                        {([ [match.homeTeam.name, match.homeLineup], [match.awayTeam.name, match.awayLineup] ] as [string, MatchLineup | undefined][]).map(([name, lineup]) => (
+                            <div key={name}>
+                                <h3 className="font-bold" dir="auto">{name}</h3>
+                                {lineup?.formation && <p className="mt-1 text-sm text-text-2">{t('matchDetails.formation')}: <span dir="ltr">{lineup.formation}</span></p>}
+                                {lineup?.players.length ? <><h4 className="mt-3 text-xs font-semibold text-text-2">{t('matchDetails.starting')}</h4><ul className="mt-2 space-y-1 text-sm">{lineup.players.map((player) => <li key={player.id} dir="auto">{player.shirtNumber != null ? `${player.shirtNumber}. ` : ''}{player.name}</li>)}</ul></> : <p className="mt-3 text-sm text-text-2">{t('matchDetails.lineupUnavailable')}</p>}
+                                {!!lineup?.bench.length && <><h4 className="mt-4 text-xs font-semibold text-text-2">{t('matchDetails.bench')}</h4><ul className="mt-2 space-y-1 text-sm">{lineup.bench.map((player) => <li key={player.id} dir="auto">{player.shirtNumber != null ? `${player.shirtNumber}. ` : ''}{player.name}</li>)}</ul></>}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             <BroadcastInfo match={match} variant="panel" />
 
             <section className="rounded-2xl border border-border bg-surface-1 p-5">
@@ -159,7 +185,8 @@ function MatchDetailsPage() {
                         <MapPin size={18} className="mt-0.5 shrink-0 text-accent-text" />
                         <div>
                             <dt className="text-xs text-text-2">{t('matchDetails.venue')}</dt>
-                            <dd className="mt-1 text-sm font-semibold">{match.venue ?? t('matchDetails.notAvailable')}</dd>
+                            <dd className="mt-1 text-sm font-semibold">{match.venue ?? homeVenue ?? t('matchDetails.notAvailable')}</dd>
+                            {!match.venue && homeVenue && <p className="mt-1 text-xs text-text-2">{t('matchDetails.homeVenue')}</p>}
                         </div>
                     </div>
 

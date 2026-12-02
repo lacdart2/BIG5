@@ -1,5 +1,14 @@
 # BIG5 Football App — Project Context
 
+## Latest session — 2026-12-02: Match venue and lineup availability
+
+Implemented locally for review; not yet tested or deployed by the user.
+
+- Match details use the match venue when supplied. If missing, the existing football-data.org team profile supplies the home club's usual stadium, explicitly labelled as unconfirmed for that match (neutral venues and temporary relocations are possible). If no stadium is returned, the existing unavailable state remains.
+- Match details map and display formation, starting players and substitutes only when the existing match response actually contains these fields; empty responses never invent a lineup. English and Arabic labels are included.
+- Production responses showed TIER_ONE. A completed Premier League match response lacked lineup fields, while Barcelona's team profile returned Camp Nou. football-data.org lists match lineups under its paid deep-data plans; beIN is a TV guide, not a lineup provider. Free-tier lineup access remains unverified beyond the sampled match.
+- This is conditional support, not a live-lineup guarantee. Match detail data is loaded on entry, without automatic refresh. No provider, key, or subscription was changed.
+
 ## Latest session — 2026-09-20: Week and Live visual uplift
 
 Implemented for local review; user validation is pending.

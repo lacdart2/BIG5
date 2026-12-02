@@ -1,4 +1,4 @@
-import type { Match, MatchDetails, MatchStatus, Team } from '../types/football'
+import type { Match, MatchDetails, MatchLineup, MatchStatus, Team } from '../types/football'
 import { LEAGUES } from '../types/league'
 import { resolveLeagueEmblem } from '../utils/leagueEmblems'
 
@@ -105,6 +105,29 @@ interface StandingsResponse {
     standings?: { table: ScheduleApiStanding[] }[]
 }
 
+interface ScheduleMatchTeam {
+    id: number
+    name: string
+    shortName: string | null
+    crest: string | null
+    formation?: string | null
+    lineup?: { id: number; name: string; position?: string | null; shirtNumber?: number | null }[] | null
+    bench?: { id: number; name: string; position?: string | null; shirtNumber?: number | null }[] | null
+}
+
+function mapLineup(team: ScheduleMatchTeam): MatchLineup | undefined {
+    const mapPlayers = (players: ScheduleMatchTeam['lineup']) => (players ?? []).map((player) => ({
+        id: player.id,
+        name: player.name,
+        position: player.position ?? undefined,
+        shirtNumber: player.shirtNumber ?? undefined,
+    }))
+    const players = mapPlayers(team.lineup)
+    const bench = mapPlayers(team.bench)
+    if (!players.length && !bench.length && !team.formation) return undefined
+    return { formation: team.formation ?? undefined, players, bench }
+}
+
 interface ScheduleApiMatch {
     id: number
     utcDate: string
@@ -118,8 +141,8 @@ interface ScheduleApiMatch {
     group?: string | null
     lastUpdated?: string | null
     referees?: { id?: number; name?: string | null; type?: string | null; nationality?: string | null }[]
-    homeTeam: { id: number; name: string; shortName: string | null; crest: string | null }
-    awayTeam: { id: number; name: string; shortName: string | null; crest: string | null }
+    homeTeam: ScheduleMatchTeam
+    awayTeam: ScheduleMatchTeam
     score: {
         fullTime: { home: number | null; away: number | null }
     }
@@ -432,6 +455,8 @@ export async function fetchMatchDetails(matchId: string): Promise<MatchDetails> 
         return {
             ...base,
             venue: match.venue ?? undefined,
+            homeLineup: mapLineup(match.homeTeam),
+            awayLineup: mapLineup(match.awayTeam),
             attendance: match.attendance ?? undefined,
             referee: mainReferee?.name ?? undefined,
             stage: match.stage ?? undefined,
