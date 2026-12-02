@@ -1,5 +1,10 @@
 # BIG5 Football App — Project Context
 
+## Latest session — 2026-12-02: Visible squad pitch
+
+- Added a pitch on team pages displaying every available squad player grouped by broad position, clearly labelled as the club squad and not a match lineup or starting XI. Actual match lineups remain separate and conditional on provider data.
+- The football-data.org squad response sampled did not contain photos; no unverified image source is used. Player icons remain. Improved mobile card name wrapping; English/Arabic and both themes supported.
+
 ## Latest session — 2026-12-02: Approved squad layout
 
 - Moved the compact, filterable two-column squad immediately below the club header; first four shown with a translated expand control for the full squad.

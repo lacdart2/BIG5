@@ -1,4 +1,5 @@
 import SquadView from '../components/ui/SquadView'
+import SquadPitch from '../components/ui/SquadPitch'
 import MatchLineups from '../components/ui/MatchLineups'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -255,6 +256,8 @@ function TeamDetails() {
                     </div>
                 )}
             </section>
+
+            {team.squad.length > 0 && <SquadPitch players={team.squad} />}
 
             {nextMatch && <section aria-label={t('matchDetails.lineups')}>
                 <div className="mb-2 flex items-center justify-between gap-2 px-1 text-xs text-text-2"><span>{t('team.nextMatchLineup')}</span><Link to={`/match/${nextMatch.id}`} className="font-semibold text-accent-text">{t('team.viewMatch')}</Link></div>
