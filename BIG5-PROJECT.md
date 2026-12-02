@@ -1,5 +1,12 @@
 # BIG5 Football App — Project Context
 
+## Latest session — 2026-12-02: Match events, statistics and languages
+
+- Map and display goals, cards, substitutions, and match statistics only when football-data.org returns real data; no synthetic events or zeros. Individual match requests are reused, with no additional API calls.
+- The current free-tier sample did not include event or statistics fields, and the provider lists these as paid features. UI support does not guarantee availability or real-time updates.
+- New labels are in English and Arabic; provider position names in squad and substitute cards use translated position groups. Names and nationalities remain as returned by the provider.
+- Translation is a requirement for all future user-facing changes across supported languages.
+
 ## Latest session — 2026-12-02: Squad and lineup presentation
 
 - Team pages group the actual club squad by position with filters, player icons and a clear note that this is not a match lineup. The provider does not supply reliable usual starters so no first XI is invented.

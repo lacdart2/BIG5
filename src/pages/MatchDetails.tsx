@@ -10,6 +10,7 @@ import { fetchMatchDetails, fetchTeamProfile, scheduleErrorMessage } from '../se
 import { useLocale } from '../i18n/LocaleProvider'
 import type { MatchDetails } from '../types/football'
 import MatchLineups from '../components/ui/MatchLineups'
+import MatchInsights from '../components/ui/MatchInsights'
 
 function MatchDetailsPage() {
     const { matchId } = useParams()
@@ -151,6 +152,8 @@ function MatchDetailsPage() {
                     <p className="mt-7 text-center text-sm text-text-2">{dateLabel}</p>
                 </div>
             </section>
+
+            <MatchInsights match={match} />
 
             <MatchLineups home={match.homeTeam} away={match.awayTeam} homeLineup={match.homeLineup} awayLineup={match.awayLineup} />
 

@@ -50,10 +50,25 @@ export interface MatchLineup {
     bench: MatchLineupPlayer[]
 }
 
+export interface MatchEvent {
+    kind: 'goal' | 'booking' | 'substitution'
+    minute?: number
+    injuryTime?: number
+    team?: string
+    player?: string
+    secondaryPlayer?: string
+    detail?: string
+}
+
+export type MatchStatistics = Record<string, number | null>
+
 export interface MatchDetails extends Match {
     venue?: string
     homeLineup?: MatchLineup
     awayLineup?: MatchLineup
+    events: MatchEvent[]
+    homeStatistics?: MatchStatistics
+    awayStatistics?: MatchStatistics
     attendance?: number
     referee?: string
     stage?: string

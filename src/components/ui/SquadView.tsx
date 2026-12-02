@@ -27,7 +27,7 @@ export default function SquadView({ players }: { players: TeamPerson[] }) {
         </div>
         <div className="space-y-5">{visible.map((group) => <section key={group}>
             <div className="mb-2 flex items-center justify-between"><h3 className="text-xs font-bold uppercase tracking-widest text-text-2">{t(`squad.${group}`)}</h3><span className="text-xs tabular-nums text-text-3">{players.filter((p) => positionGroup(p.position) === group).length}</span></div>
-            <div className="grid gap-2 sm:grid-cols-2">{players.filter((p) => positionGroup(p.position) === group).map((player) => <article key={player.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface-2/60 p-3"><PlayerAvatar /><div className="min-w-0"><p dir="auto" className="break-words text-sm font-bold leading-snug">{player.name}</p><p className="mt-1 text-xs text-text-2">{[player.position, player.nationality].filter(Boolean).join(' · ') || t('team.player')}</p></div></article>)}</div>
+            <div className="grid gap-2 sm:grid-cols-2">{players.filter((p) => positionGroup(p.position) === group).map((player) => <article key={player.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface-2/60 p-3"><PlayerAvatar /><div className="min-w-0"><p dir="auto" className="break-words text-sm font-bold leading-snug">{player.name}</p><p className="mt-1 text-xs text-text-2">{[t(`squad.${positionGroup(player.position)}`), player.nationality].filter(Boolean).join(' · ') || t('team.player')}</p></div></article>)}</div>
         </section>)}</div>
     </div>
 }

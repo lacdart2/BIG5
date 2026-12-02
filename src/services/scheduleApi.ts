@@ -1,4 +1,4 @@
-import type { Match, MatchDetails, MatchLineup, MatchStatus, Team } from '../types/football'
+import type { Match, MatchDetails, MatchLineup, MatchEvent, MatchStatistics, MatchStatus, Team } from '../types/football'
 import { LEAGUES } from '../types/league'
 import { resolveLeagueEmblem } from '../utils/leagueEmblems'
 
@@ -111,6 +111,7 @@ interface ScheduleMatchTeam {
     shortName: string | null
     crest: string | null
     formation?: string | null
+    statistics?: MatchStatistics | null
     lineup?: { id: number; name: string; position?: string | null; shirtNumber?: number | null; photo?: string | null }[] | null
     bench?: { id: number; name: string; position?: string | null; shirtNumber?: number | null; photo?: string | null }[] | null
 }
@@ -141,6 +142,9 @@ interface ScheduleApiMatch {
     stage?: string | null
     group?: string | null
     lastUpdated?: string | null
+    goals?: { minute?: number | null; injuryTime?: number | null; type?: string | null; team?: { name?: string | null } | null; scorer?: { name?: string | null } | null; assist?: { name?: string | null } | null }[] | null
+    bookings?: { minute?: number | null; team?: { name?: string | null } | null; player?: { name?: string | null } | null; card?: string | null }[] | null
+    substitutions?: { minute?: number | null; team?: { name?: string | null } | null; playerIn?: { name?: string | null } | null; playerOut?: { name?: string | null } | null }[] | null
     referees?: { id?: number; name?: string | null; type?: string | null; nationality?: string | null }[]
     homeTeam: ScheduleMatchTeam
     awayTeam: ScheduleMatchTeam
@@ -453,8 +457,17 @@ export async function fetchMatchDetails(matchId: string): Promise<MatchDetails> 
         const base = mapMatch(match)
         const mainReferee = match.referees?.find((referee) => referee.type === 'REFEREE') ?? match.referees?.[0]
 
+        const events: MatchEvent[] = [
+            ...(match.goals ?? []).map((e): MatchEvent => ({ kind: 'goal', minute: e.minute ?? undefined, injuryTime: e.injuryTime ?? undefined, team: e.team?.name ?? undefined, player: e.scorer?.name ?? undefined, secondaryPlayer: e.assist?.name ?? undefined, detail: e.type ?? undefined })),
+            ...(match.bookings ?? []).map((e): MatchEvent => ({ kind: 'booking', minute: e.minute ?? undefined, team: e.team?.name ?? undefined, player: e.player?.name ?? undefined, detail: e.card ?? undefined })),
+            ...(match.substitutions ?? []).map((e): MatchEvent => ({ kind: 'substitution', minute: e.minute ?? undefined, team: e.team?.name ?? undefined, player: e.playerIn?.name ?? undefined, secondaryPlayer: e.playerOut?.name ?? undefined })),
+        ].sort((a, b) => (a.minute ?? Infinity) - (b.minute ?? Infinity) || (a.injuryTime ?? 0) - (b.injuryTime ?? 0))
+
         return {
             ...base,
+            events,
+            homeStatistics: match.homeTeam.statistics ?? undefined,
+            awayStatistics: match.awayTeam.statistics ?? undefined,
             venue: match.venue ?? undefined,
             homeLineup: mapLineup(match.homeTeam),
             awayLineup: mapLineup(match.awayTeam),
