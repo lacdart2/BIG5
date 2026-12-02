@@ -1,5 +1,11 @@
 # BIG5 Football App — Project Context
 
+## Latest session — 2026-12-02: Squad and lineup presentation
+
+- Team pages group the actual club squad by position with filters, player icons and a clear note that this is not a match lineup. The provider does not supply reliable usual starters so no first XI is invented.
+- Match lineups, when the provider supplies them, use a pitch, home/away toggle, formation and substitutes. Position groups are approximate and explicitly labelled; unknown positions remain listed separately. Optional provider photos use an icon fallback.
+- The TIER_ONE account did not return lineups in the previous finished-match sample; this UI does not add a lineup provider or guarantee lineups. Live API data and deployment require verification.
+
 ## Latest session — 2026-12-02: Match venue and lineup availability
 
 Implemented locally for review; not yet tested or deployed by the user.

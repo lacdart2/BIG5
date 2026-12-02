@@ -111,8 +111,8 @@ interface ScheduleMatchTeam {
     shortName: string | null
     crest: string | null
     formation?: string | null
-    lineup?: { id: number; name: string; position?: string | null; shirtNumber?: number | null }[] | null
-    bench?: { id: number; name: string; position?: string | null; shirtNumber?: number | null }[] | null
+    lineup?: { id: number; name: string; position?: string | null; shirtNumber?: number | null; photo?: string | null }[] | null
+    bench?: { id: number; name: string; position?: string | null; shirtNumber?: number | null; photo?: string | null }[] | null
 }
 
 function mapLineup(team: ScheduleMatchTeam): MatchLineup | undefined {
@@ -121,6 +121,7 @@ function mapLineup(team: ScheduleMatchTeam): MatchLineup | undefined {
         name: player.name,
         position: player.position ?? undefined,
         shirtNumber: player.shirtNumber ?? undefined,
+        photo: player.photo ?? undefined,
     }))
     const players = mapPlayers(team.lineup)
     const bench = mapPlayers(team.bench)

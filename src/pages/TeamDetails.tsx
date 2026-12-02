@@ -1,3 +1,4 @@
+import SquadView from '../components/ui/SquadView'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Shield, Star, Trophy, UserRound, Users } from 'lucide-react'
@@ -346,15 +347,7 @@ function TeamDetails() {
                 </div>
 
                 {team.squad.length > 0 ? (
-                    <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-                        {team.squad.map((player) => (
-                            <article key={player.id} className="bg-surface-1 p-4">
-                                <p dir="ltr" className="font-semibold">{player.name}</p>
-                                <p className="mt-1 text-xs text-text-2">{player.position ?? t('team.player')}</p>
-                                {player.nationality && <p className="mt-2 text-[11px] text-text-3">{player.nationality}</p>}
-                            </article>
-                        ))}
-                    </div>
+                    <SquadView players={team.squad} />
                 ) : (
                     <div className="p-5">
                         <p className="text-sm text-text-2">{t('team.squadUnavailable')}</p>

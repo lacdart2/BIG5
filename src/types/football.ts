@@ -41,6 +41,7 @@ export interface MatchLineupPlayer {
     name: string
     position?: string
     shirtNumber?: number
+    photo?: string
 }
 
 export interface MatchLineup {

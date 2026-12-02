@@ -8,7 +8,8 @@ import LiveIndicator from '../components/ui/LiveIndicator'
 import BroadcastInfo from '../components/ui/BroadcastInfo'
 import { fetchMatchDetails, fetchTeamProfile, scheduleErrorMessage } from '../services/scheduleApi'
 import { useLocale } from '../i18n/LocaleProvider'
-import type { MatchDetails, MatchLineup } from '../types/football'
+import type { MatchDetails } from '../types/football'
+import MatchLineups from '../components/ui/MatchLineups'
 
 function MatchDetailsPage() {
     const { matchId } = useParams()
@@ -151,21 +152,7 @@ function MatchDetailsPage() {
                 </div>
             </section>
 
-            {(match.homeLineup || match.awayLineup) && (
-                <section className="rounded-2xl border border-border bg-surface-1 p-5">
-                    <h2 className="font-display text-lg font-bold">{t('matchDetails.lineups')}</h2>
-                    <div className="mt-4 grid gap-6 sm:grid-cols-2">
-                        {([ [match.homeTeam.name, match.homeLineup], [match.awayTeam.name, match.awayLineup] ] as [string, MatchLineup | undefined][]).map(([name, lineup]) => (
-                            <div key={name}>
-                                <h3 className="font-bold" dir="auto">{name}</h3>
-                                {lineup?.formation && <p className="mt-1 text-sm text-text-2">{t('matchDetails.formation')}: <span dir="ltr">{lineup.formation}</span></p>}
-                                {lineup?.players.length ? <><h4 className="mt-3 text-xs font-semibold text-text-2">{t('matchDetails.starting')}</h4><ul className="mt-2 space-y-1 text-sm">{lineup.players.map((player) => <li key={player.id} dir="auto">{player.shirtNumber != null ? `${player.shirtNumber}. ` : ''}{player.name}</li>)}</ul></> : <p className="mt-3 text-sm text-text-2">{t('matchDetails.lineupUnavailable')}</p>}
-                                {!!lineup?.bench.length && <><h4 className="mt-4 text-xs font-semibold text-text-2">{t('matchDetails.bench')}</h4><ul className="mt-2 space-y-1 text-sm">{lineup.bench.map((player) => <li key={player.id} dir="auto">{player.shirtNumber != null ? `${player.shirtNumber}. ` : ''}{player.name}</li>)}</ul></>}
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            )}
+            <MatchLineups home={match.homeTeam} away={match.awayTeam} homeLineup={match.homeLineup} awayLineup={match.awayLineup} />
 
             <BroadcastInfo match={match} variant="panel" />
 
